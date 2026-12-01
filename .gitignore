@@ -1,0 +1,54 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+
+.env
+.env.*
+!.env.example
+
+.venv/
+venv/
+env/
+
+.pytest_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+*.so
+*.dylib
+
+.DS_Store
+Thumbs.db
+
+.idea/
+.vscode/
+.cursor/
+*.code-workspace
+*.swp
+*.swo
+
+.harness-evals/
+
+# Local eval run artifacts (never commit)
+/output/
+/presentations/
+
+# Example output artifacts
+examples/output/*
+examples/prod-conversation.goldens.manifest.jsonl
+
+# Local-only example configs/datasets (never committed)
+examples/*.local.*
+
+# Research papers / large binaries
+*.pdf
+
+# Local scratch for authoring PR descriptions (not part of the package)
+PR_BODY.md
