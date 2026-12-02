@@ -24,7 +24,7 @@ def load_cached(benchmark: str, split: str, *, cache_dir: Path | None = None) ->
     if not path.exists():
         return None
     items = []
-    with path.open() as f:
+    with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
@@ -37,7 +37,7 @@ def save_to_cache(items: list[dict], benchmark: str, split: str, *, cache_dir: P
     path = get_cache_path(benchmark, split, cache_dir=cache_dir)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    with tmp.open("w") as f:
+    with tmp.open("w", encoding="utf-8") as f:
         for item in items:
             f.write(json.dumps(item, ensure_ascii=False) + "\n")
     tmp.replace(path)

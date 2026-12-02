@@ -146,7 +146,7 @@ class HarnessAILLM(BaseLLM):
         """Send a chat request to the Harness AI gateway and return the parsed response."""
         import httpx
 
-        token=<REDACTED>(self.secret, service_name=self.service_name)
+        token = _generate_jwt(self.secret, service_name=self.service_name)
         async with httpx.AsyncClient(timeout=120) as client:
             resp = await client.post(
                 f"{self.base_url}/chat",

@@ -960,7 +960,7 @@ async def test_streaming_invalid_json_is_response_parse(monkeypatch: pytest.Monk
 
 @pytest.mark.unit
 async def test_streaming_diagnostic_redacts_env_secret(monkeypatch: pytest.MonkeyPatch) -> None:
-    secret=<REDACTED>
+    secret = "super-secret-token"
     monkeypatch.setenv("STREAM_TOKEN", secret)
     _patch_response(monkeypatch, _sse('event: message\ndata: {"output": "visible-answer"}'))
     target = StreamingHttpTarget(

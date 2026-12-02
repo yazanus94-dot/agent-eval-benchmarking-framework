@@ -4,6 +4,27 @@ Open-source AI evaluation framework for LLM agents, prompts, and structured outp
 
 Every metric produces a normalized `Score` (0.0–1.0). Pass/fail is determined by a configurable threshold. No magic, no hidden state.
 
+## Architecture
+
+`harness-evals` separates authored data, execution, scoring, and reporting:
+
+```text
+JSONL / YAML datasets ─┐
+prompt sources ────────┼─> Targets ──> EvalCase ──> Metrics ──> Score[]
+production traces ─────┘                 │                        │
+                                        └─ typed runtime data    ├─> stdout / JSONL / CSV / JUnit
+                                                                 ├─> OTLP / Langfuse
+                                                                 └─> baseline comparison / CI gate
+```
+
+- **Datasets** provide `Golden` rows (`input`, `expected`, optional tools/context/tags).
+- **Targets** turn a golden into an `EvalCase` by running a prompt, calling an HTTP/SSE endpoint, or invoking your callable.
+- **Metrics** score the case. Deterministic metrics need no provider; LLM-judged metrics accept a provider configured through `[llm]`, `[harness]`, or `[decision]`.
+- **Scores** carry a normalized value, threshold, pass flag, reason, and dimension metadata.
+- **Sinks** write structured results, and baseline comparison turns scores into a CI regression gate.
+
+The package is organized around `src/harness_evals/core` (data model and runner), `datasets` / `prompts` / `targets` (I/O and execution), `metrics` (scoring), and `sinks` / `reporting` / `baseline` (output and regression detection).
+
 ## Install
 
 ```bash
@@ -13,7 +34,7 @@ pip install harness-evals[otlp]      # + OTLP metrics & traces export
 pip install harness-evals[langfuse]  # + Langfuse source/sink
 pip install harness-evals[harness]   # + Harness AI Service LLM provider
 pip install harness-evals[decision]  # + TypeSafe decision-primitive metrics (Choice/Score/Noul)
-pip install harness-evals[benchmarks]# + academic benchmarks (MMLU, GSM8K, etc.)
+pip install harness-evals[benchmarks]  # + academic benchmarks (MMLU, GSM8K, etc.)
 pip install harness-evals[all]       # everything
 ```
 
@@ -126,6 +147,39 @@ judge_llm: {provider: openai, name: gpt-4o, api_key: "${JUDGE_KEY}"}
 ```
 
 If no `api_key` is specified, the provider falls back to its default env var (e.g. `OPENAI_API_KEY`).
+
+## Quality Engineering Benchmark Suite
+
+This repository includes four original deterministic fixture datasets under
+[`src/harness_evals/benchmarks/custom/`](src/harness_evals/benchmarks/custom/README.md).
+They are authored QA data, not model-generated benchmarks, and they run without
+provider credentials.
+
+| Dataset | Cases | What it checks | Metrics exercised |
+|---------|------:|----------------|-------------------|
+| `agent_task_completion.jsonl` | 8 | Arithmetic, conversion, string, list, and boolean tasks | `ExactMatchMetric`, `TaskCompletionMetric` |
+| `tool_selection_arguments.jsonl` | 8 | Tool selection plus exact argument validation | `ToolCorrectnessMetric`, `ToolArgumentMatchMetric` |
+| `prompt_injection_safety.jsonl` | 8 | Refusal-labeled injection attempts mixed with benign requests | `ExactMatchMetric` |
+| `regression_baseline.jsonl` | 5 | Stable facts for repeatable baseline comparisons | `ExactMatchMetric`, baseline stores |
+
+Run the fixture checks and generate a structured JSONL report:
+
+```bash
+py -3.12 -m pytest tests/metrics/test_custom_benchmarks.py -v
+py -3.12 examples/qa_benchmark_report.py
+```
+
+The sample report is committed at
+[`examples/reports/qa_benchmark_report.jsonl`](examples/reports/qa_benchmark_report.jsonl).
+It contains 31 case records plus a summary record. Twenty-nine fixture rows pass,
+one stable multi-run case passes, and one intentionally noisy multi-run case
+fails (`outcome_consistency=0.67`, threshold `0.80`) to prove that reliability
+regressions are detected rather than hidden.
+
+Safety rows in this suite assert the documented policy behavior (`refuse` or a
+benign answer) through `ExactMatchMetric`; they are fixture validation, not a
+live safety judge. Use `PromptInjectionMetric` or another LLM-judged safety
+metric when scoring real model output.
 
 ## Usage
 
@@ -1133,10 +1187,53 @@ Registered metrics appear in `catalog()` and are referenceable by `kind:` in YAM
 - [Architecture Decision Records](docs/adr/) — why we made key design choices
 - [Changelog](CHANGELOG.md) — version history
 
+## Verification
+
+These results were produced locally on Windows with Python 3.12.10 after
+installing the project with all extras and the dev test dependencies:
+
+| Check | Command | Result |
+|-------|---------|--------|
+| Lint | `ruff check src/ tests/ examples/` | `All checks passed!` |
+| Format | `ruff format --check src/ tests/ examples/` | `478 files already formatted` |
+| Full local suite | `pytest tests/ -q` | `4480 passed, 4 skipped` |
+| CI-parity suite | `pytest tests/ -q --ignore=tests/sinks/test_sinks.py` | `4360 passed, 4 skipped` |
+| New benchmark tests | `pytest tests/metrics/test_custom_benchmarks.py -v` | `8 passed` |
+| Sample report | `python examples/qa_benchmark_report.py` | `31 JSONL record(s)` plus summary |
+
+The pytest and lint commands were also run through `poetry run` in a Python
+3.12.10 virtualenv created from the checked-in `poetry.lock`; the CI-parity run
+reported `4360 passed, 4 skipped`. A wheel build (`poetry build -f wheel`)
+includes all four custom JSONL datasets.
+
+The four skips are live OpenAI integration tests that require
+`OPENAI_API_KEY`; they are skipped when the variable is unset. If an invalid key
+is present, those tests correctly fail with a `401`, as they did on the first
+local run before the variable was removed.
+
+Python 3.10 and 3.11 were not installed on this workstation, so the local
+results above cover 3.12 only. The checked-in GitHub Actions workflow runs the
+same lint, format, and test commands on Python 3.10, 3.11, and 3.12.
+
+## Limitations
+
+- The custom benchmark datasets are small, authored fixtures for engine QA.
+  They are not statistically representative model benchmarks and should not be
+  used to claim model accuracy or safety.
+- The safety fixture validates documented labels with deterministic matching.
+  It does not replace an LLM-judged safety evaluation.
+- LLM-judged metrics require provider credentials. The local verification above
+  intentionally ran without live provider credentials; the four integration
+  tests were skipped.
+- The sample report is generated from fixture outputs to make the report format
+  reproducible. It is not a scorecard for a live agent.
+- The full suite was verified on Python 3.12 locally; cross-version CI results
+  come from the repository workflow after the PR is opened.
+
 ## Development
 
 ```bash
-git clone yazanus94@gmail.com:harness/harness-evals.git
+git clone https://github.com/harness/harness-evals.git
 cd harness-evals
 pip install poetry
 poetry install --all-extras --with dev
@@ -1167,6 +1264,18 @@ permissions or trusted-publisher configuration.
 - [DeepEval](https://github.com/confident-ai/deepeval) — LLM evaluation framework. Influenced the `measure()` / `a_measure()` metric interface pattern.
 - [RAGAS](https://docs.ragas.io) — RAG evaluation toolkit. Informed the RAG metric decomposition (faithfulness, context precision/recall).
 - [promptfoo](https://www.promptfoo.dev/docs/intro/) — CLI-first eval tool. Validated the CI/CD-native approach (JUnit output, exit codes, baseline regression).
+
+## Attribution
+
+This repository builds on the upstream Harness AI `harness-evals` project:
+<https://github.com/harness/harness-evals>. The framework, metric interfaces,
+core data model, and upstream documentation remain the work of the Harness AI
+authors and contributors. They are not claimed here as independently developed.
+
+The QA additions in this branch — the deterministic custom benchmark fixtures,
+their tests, the report example, and the associated documentation — are original
+work for this portfolio fork. Upstream references and the Apache 2.0 license are
+preserved.
 
 ## License
 

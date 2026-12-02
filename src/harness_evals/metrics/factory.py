@@ -485,7 +485,7 @@ def build_llm_provider(config: dict[str, Any]) -> Any:
     if use_gateway:
         from harness_evals.llm.harness_gateway import resolve_gateway_base_url
 
-        api_key=<REDACTED>(api_key, provider)
+        api_key = _resolve_gateway_key(api_key, provider)
         if not base_url:
             base_url = resolve_gateway_base_url(gateway_path)
         if not base_url or not api_key:
@@ -599,7 +599,7 @@ def build_embedding_provider(metadata: dict[str, Any]) -> OpenAIEmbedding:
     # 1. Explicit per-metric embedding credential — always wins.
     # Targets platform.openai.com directly; no base_url needed.
     if embedding_api_key:
-        return OpenAIEmbedding(api_key=<REDACTED>, model=embedding_model)
+        return OpenAIEmbedding(api_key=embedding_api_key, model=embedding_model)
 
     provider = metadata.get("provider", "openai")
 
@@ -613,7 +613,7 @@ def build_embedding_provider(metadata: dict[str, Any]) -> OpenAIEmbedding:
         from harness_evals.llm.harness_gateway import resolve_gateway_base_url
 
         base_url = metadata.get("base_url") or resolve_gateway_base_url(gateway_path)
-        api_key=<REDACTED>(metadata.get("api_key"), provider)
+        api_key = _resolve_gateway_key(metadata.get("api_key"), provider)
         if not base_url or not api_key:
             raise ValueError(
                 "Harness-managed connector requires HARNESS_BASE_URL and HARNESS_TOKEN (or "

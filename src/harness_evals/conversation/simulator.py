@@ -136,8 +136,8 @@ class ConversationSimulator:
             set_request_context,
         )
 
-        key_token=<REDACTED>(conversation_key_for_golden(golden))
-        ctx_token=<REDACTED>(golden.request_context)
+        key_token = set_conversation_key(conversation_key_for_golden(golden))
+        ctx_token = set_request_context(golden.request_context)
         try:
             return await self._simulate(golden, agent_fn)
         finally:

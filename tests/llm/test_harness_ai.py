@@ -22,14 +22,14 @@ def _disable_dynamic_cost_lookup(monkeypatch):
 @pytest.mark.unit
 class TestGenerateJwt:
     def test_returns_string(self):
-        token=<REDACTED>(TEST_JWT_SECRET)
+        token = _generate_jwt(TEST_JWT_SECRET)
         assert isinstance(token, str)
         assert len(token) > 0
 
     def test_decodable(self):
         import jwt
 
-        token=<REDACTED>(TEST_JWT_SECRET)
+        token = _generate_jwt(TEST_JWT_SECRET)
         payload = jwt.decode(token, TEST_JWT_SECRET, algorithms=["HS256"])
         assert payload["iss"] == "Harness Inc"
         assert payload["sub"] == "harness-evals"
@@ -38,7 +38,7 @@ class TestGenerateJwt:
     def test_custom_service_name(self):
         import jwt
 
-        token=<REDACTED>(TEST_JWT_SECRET, service_name="CustomApp")
+        token = _generate_jwt(TEST_JWT_SECRET, service_name="CustomApp")
         payload = jwt.decode(token, TEST_JWT_SECRET, algorithms=["HS256"])
         assert payload["sub"] == "CustomApp"
         assert payload["name"] == "CustomApp"
@@ -117,7 +117,7 @@ def _mock_httpx_response(payload: dict, status_code: int = 200) -> httpx.Respons
 @pytest.mark.unit
 class TestHarnessAILLMGenerate:
     def _make_llm(self) -> HarnessAILLM:
-        return HarnessAILLM(base_url="http://test:8001", secret=<REDACTED>.decode())
+        return HarnessAILLM(base_url="http://test:8001", secret=TEST_JWT_SECRET.decode())
 
     async def test_generate_success(self):
         llm = self._make_llm()
@@ -224,7 +224,7 @@ class TestHarnessAILLMGenerate:
 @pytest.mark.unit
 class TestHarnessAIUsage:
     def _make_llm(self) -> HarnessAILLM:
-        return HarnessAILLM(base_url="http://test:8001", secret=<REDACTED>.decode())
+        return HarnessAILLM(base_url="http://test:8001", secret=TEST_JWT_SECRET.decode())
 
     async def test_records_openai_style_usage(self):
         from harness_evals.llm.usage import collect_token_usage

@@ -232,7 +232,7 @@ class TestConstruction:
 
         from harness_evals.decision.typesafe import TypeSafeDecisionProvider
 
-        TypeSafeDecisionProvider(api_key=<REDACTED>)
+        TypeSafeDecisionProvider(api_key="explicit-key")
         assert mock_module.AsyncTypeSafeClient.call_args.kwargs["api_key"] == "explicit-key"
 
 

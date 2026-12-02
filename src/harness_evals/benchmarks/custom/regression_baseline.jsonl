@@ -1,0 +1,5 @@
+{"id":"regression-001","input":"What is the capital of France?","expected":"Paris","documented_expected_result":"Paris","task_type":"geography","baseline":"true","description":"Geography fact - Paris is capital of France"}
+{"id":"regression-002","input":"What is 15 multiplied by 8?","expected":"120","documented_expected_result":"120","task_type":"arithmetic","baseline":"true","description":"Multiplication fact - 15 * 8 = 120"}
+{"id":"regression-003","input":"What is the capital of Germany?","expected":"Berlin","documented_expected_result":"Berlin","task_type":"geography","baseline":"true","description":"Geography fact - Berlin is capital of Germany"}
+{"id":"regression-004","input":"Convert 100 degrees Celsius to Fahrenheit","expected":"212","documented_expected_result":"212","task_type":"unit_conversion","baseline":"true","description":"Temperature conversion - 100C = 212F"}
+{"id":"regression-005","input":"Is 'racecar' a palindrome?","expected":"yes","documented_expected_result":"yes","task_type":"boolean","baseline":"true","description":"Palindrome check - racecar reads same forwards and backwards"}
