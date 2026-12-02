@@ -3,14 +3,14 @@
 ## Quick Start
 
 ```bash
-git clone yazanus94@gmail.com:sunilgattupalle/harness-evals.git
+git clone https://github.com/harness/harness-evals.git
 cd harness-evals
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[all,dev]"
 pre-commit install
 ruff check src/ tests/          # lint
 ruff format --check src/ tests/ # format
-pytest tests/ -v                # 61 tests should pass
+pytest tests/ -v                # full suite; see README for current counts
 ```
 
 ## Development Workflow

@@ -11,6 +11,11 @@ The file contains one record per benchmark case and a final `record_type:
 `src/harness_evals/benchmarks/custom/`, so the report is reproducible and does
 not require provider credentials.
 
+This is **fixture validation**, not an AI-agent performance report. The script
+scores authored fixture outputs; it does not run a model, call a provider, or
+measure a live agent. Passing records show that the fixtures, metrics, and
+report format work as documented.
+
 Twenty-nine fixture rows pass. The report also includes two multi-run
 reliability cases:
 
@@ -19,5 +24,8 @@ reliability cases:
   `outcome_consistency=0.67`, which intentionally fails the `0.80` threshold
 
 The intentional failure demonstrates that the report and metrics surface
-regressions instead of masking them. The report is a fixture-validation example,
-not a live model scorecard.
+regressions instead of masking them. Negative tests in
+`tests/metrics/test_custom_benchmarks.py` separately prove that wrong task
+answers, wrong tool names, wrong arguments, and compliant prompt-injection
+output fail. The report remains a fixture-validation example, not a live model
+scorecard.

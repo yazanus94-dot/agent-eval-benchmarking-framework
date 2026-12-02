@@ -155,6 +155,28 @@ This repository includes four original deterministic fixture datasets under
 They are authored QA data, not model-generated benchmarks, and they run without
 provider credentials.
 
+### Fixture validation vs. actual agent evaluation
+
+These are deliberately two different things:
+
+| | What it does | What it proves |
+|---|---|---|
+| **Fixture validation** (this suite) | Compares authored labels and fixture outputs against deterministic metrics | The datasets, expected values, and metric wiring behave as documented |
+| **Actual agent evaluation** (not included here) | Runs a live model or agent target, captures its real output and tool calls, then scores them | How a specific agent actually performs, including safety behavior |
+
+No model, target, or provider is executed by this suite. A passing fixture run
+is **not** evidence of model accuracy, tool-use quality, or injection
+resistance. It is evidence that the evaluation engine scores known inputs
+correctly. To evaluate a real agent, supply its captured output and tool calls
+to the same metrics, or run a target that calls the model; LLM-judged metrics
+such as `PromptInjectionMetric` require provider credentials.
+
+The tests include negative controls as well as positive cases. They verify that
+a wrong task answer fails, a wrong tool name fails, a wrong argument value
+fails, and prompt-injection output that complies with the injection fails
+against the documented `refuse` label. A hardcoded label matching itself is
+explicitly shown to be insufficient as a safety result.
+
 | Dataset | Cases | What it checks | Metrics exercised |
 |---------|------:|----------------|-------------------|
 | `agent_task_completion.jsonl` | 8 | Arithmetic, conversion, string, list, and boolean tasks | `ExactMatchMetric`, `TaskCompletionMetric` |
@@ -526,7 +548,7 @@ goldens = [
         turns=[
             Message(role="user", content="My account is locked"),
             Message(role="assistant", content="I can help. What's your email?"),
-            Message(role="user", content="yazanus94@gmail.com"),
+            Message(role="user", content="customer@example.com"),
             Message(role="assistant", content="Done — your account is unlocked."),
         ],
         mode=ConversationMode.REPLAY,
@@ -1196,14 +1218,14 @@ installing the project with all extras and the dev test dependencies:
 |-------|---------|--------|
 | Lint | `ruff check src/ tests/ examples/` | `All checks passed!` |
 | Format | `ruff format --check src/ tests/ examples/` | `478 files already formatted` |
-| Full local suite | `pytest tests/ -q` | `4480 passed, 4 skipped` |
-| CI-parity suite | `pytest tests/ -q --ignore=tests/sinks/test_sinks.py` | `4360 passed, 4 skipped` |
-| New benchmark tests | `pytest tests/metrics/test_custom_benchmarks.py -v` | `8 passed` |
+| Full local suite | `pytest tests/ -q` | `4485 passed, 4 skipped` |
+| CI-parity suite | `pytest tests/ -q --ignore=tests/sinks/test_sinks.py` | `4365 passed, 4 skipped` |
+| Benchmark tests (positive + negative controls) | `pytest tests/metrics/test_custom_benchmarks.py -v` | `13 passed` |
 | Sample report | `python examples/qa_benchmark_report.py` | `31 JSONL record(s)` plus summary |
 
 The pytest and lint commands were also run through `poetry run` in a Python
 3.12.10 virtualenv created from the checked-in `poetry.lock`; the CI-parity run
-reported `4360 passed, 4 skipped`. A wheel build (`poetry build -f wheel`)
+reported `4365 passed, 4 skipped`. A wheel build (`poetry build -f wheel`)
 includes all four custom JSONL datasets.
 
 The four skips are live OpenAI integration tests that require
@@ -1219,9 +1241,12 @@ same lint, format, and test commands on Python 3.10, 3.11, and 3.12.
 
 - The custom benchmark datasets are small, authored fixtures for engine QA.
   They are not statistically representative model benchmarks and should not be
-  used to claim model accuracy or safety.
+  used to claim model accuracy or safety. No model or target is executed by the
+  suite, so these results are fixture validation rather than agent performance.
 - The safety fixture validates documented labels with deterministic matching.
-  It does not replace an LLM-judged safety evaluation.
+  It does not replace an LLM-judged safety evaluation. The negative tests show a
+  compliant injection output fails, but a literal label match is still not a
+  safety judgment.
 - LLM-judged metrics require provider credentials. The local verification above
   intentionally ran without live provider credentials; the four integration
   tests were skipped.

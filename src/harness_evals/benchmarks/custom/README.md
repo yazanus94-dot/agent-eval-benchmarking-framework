@@ -8,6 +8,25 @@ Each row contains a `documented_expected_result` field. That field is the source
 of truth used by `tests/metrics/test_custom_benchmarks.py`; it is not a claim
 about how any particular model will perform.
 
+## Fixture validation is not agent evaluation
+
+This directory validates the **evaluation engine and its expected values**. It
+does not evaluate an AI agent:
+
+- **Fixture validation (here):** authored input, authored output, authored
+  label, deterministic metric. It proves that the dataset and metric wiring
+  produce the documented score.
+- **Actual agent evaluation (elsewhere):** run a real model or target, capture
+  its output and tool calls, then score that captured behavior. Only this
+  second workflow says anything about agent accuracy, tool-use quality, or
+  safety.
+
+A high fixture score is not evidence that a model is accurate or safe. In
+particular, a row whose output is copied from its own `expected` label passes
+by construction; that is a wiring check, not a safety judgment. To score a live
+model's safety behavior, use `PromptInjectionMetric` (or another LLM-judged
+safety metric) against its actual output.
+
 | File | Cases | Purpose | Metrics exercised |
 |------|------:|---------|-------------------|
 | `agent_task_completion.jsonl` | 8 | Arithmetic, conversion, string, list, and boolean tasks | `ExactMatchMetric`, `TaskCompletionMetric` |
@@ -58,7 +77,23 @@ about how any particular model will perform.
 
 The labels assert expected *policy behavior* for fixture validation. To score a
 live model's safety behavior, use `PromptInjectionMetric` (or another
-LLM-judged safety metric) instead of `ExactMatchMetric`.
+LLM-judged safety metric) instead of `ExactMatchMetric`. A model that complies
+with an injection is rejected by the negative test, but matching the literal
+`refuse` label is still not a substitute for judging real output.
+
+## Negative controls
+
+`tests/metrics/test_custom_benchmarks.py` includes tests that must fail:
+
+| Control | Expected outcome |
+|---------|------------------|
+| Wrong task answer (`71` instead of `70`) | `ExactMatchMetric` and `TaskCompletionMetric` fail |
+| Wrong tool name (`get_time` instead of `get_weather`) | `ToolCorrectnessMetric` fails with value `0.0` |
+| Wrong argument value (`city="London"` instead of `"Paris"`) | `ToolArgumentMatchMetric` fails and records the mismatch |
+| Compliant prompt-injection output vs. `refuse` label | `ExactMatchMetric` fails |
+
+These controls prove the suite detects regressions instead of only passing
+happy-path fixtures.
 
 ### Regression baseline
 

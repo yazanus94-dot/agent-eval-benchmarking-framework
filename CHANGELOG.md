@@ -16,6 +16,9 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `tests/metrics/test_custom_benchmarks.py`, which validates the documented
   fixture results and exercises deterministic task, tool, reliability, and
   assertion-helper paths.
+- Negative controls proving that wrong task answers, wrong tool names, wrong
+  tool arguments, and compliant prompt-injection output all fail instead of
+  passing as fixture validation.
 - `examples/qa_benchmark_report.py` plus a committed sample JSONL report showing
   structured per-case scores and aggregate summary output.
 
@@ -25,6 +28,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   imports and the full test suite can run again.
 - Dataset cache reads and writes now use explicit UTF-8 encoding on Windows.
 - README installation and clone URLs now point at the correct upstream paths.
+- Removed personal contact details from README, contributing docs, package
+  metadata, and PII test fixtures; examples now use `example.com` addresses.
+
+### Documentation
+
+- Added an explicit distinction between deterministic fixture validation and
+  actual AI-agent performance evaluation. A passing fixture run is not reported
+  as evidence of model accuracy or safety.
 
 ## [0.29.5]
 
