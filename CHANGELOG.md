@@ -27,15 +27,27 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Restored corrupted identifiers in source, tests, and examples so the package
   imports and the full test suite can run again.
 - Dataset cache reads and writes now use explicit UTF-8 encoding on Windows.
-- README installation and clone URLs now point at the correct upstream paths.
+- README installation and clone URLs now point at this repository's paths.
 - Removed personal contact details from README, contributing docs, package
   metadata, and PII test fixtures; examples now use `example.com` addresses.
+
+### Changed
+
+- Package metadata homepage, documentation and repository URLs now point to
+  this repository. `authors` records upstream authorship plus the local
+  adaptation, and `maintainers` names the local maintainer.
+- Added an `agent-eval-benchmarking` console alias next to the upstream
+  `harness-evals` command; public Python imports are unchanged.
 
 ### Documentation
 
 - Added an explicit distinction between deterministic fixture validation and
   actual AI-agent performance evaluation. A passing fixture run is not reported
   as evidence of model accuracy or safety.
+- Added `UPSTREAM.md` and expanded `PORTFOLIO_NOTES.md` to state the upstream
+  source, original authors, Apache 2.0 license, and which work was added here.
+- Installation instructions now use this checkout and state that this
+  repository does not publish to PyPI.
 
 ## [0.29.5]
 

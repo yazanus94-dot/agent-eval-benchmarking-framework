@@ -25,18 +25,36 @@ production traces ─────┘                 │                        
 
 The package is organized around `src/harness_evals/core` (data model and runner), `datasets` / `prompts` / `targets` (I/O and execution), `metrics` (scoring), and `sinks` / `reporting` / `baseline` (output and regression detection).
 
+## Provenance
+
+This repository is a **portfolio adaptation** of
+[`harness/harness-evals`](https://github.com/harness/harness-evals) (Apache 2.0).
+The core framework was authored by Harness AI and upstream contributors;
+repository-specific additions are listed in [UPSTREAM.md](UPSTREAM.md). The
+`harness-evals` package/CLI names are retained for import compatibility and are
+not a claim of local authorship.
+
 ## Install
 
+This repository is **not published to PyPI**. Install it from source:
+
 ```bash
-pip install harness-evals            # core only
-pip install harness-evals[llm]       # + LLM-judged metrics (OpenAI, Anthropic)
-pip install harness-evals[otlp]      # + OTLP metrics & traces export
-pip install harness-evals[langfuse]  # + Langfuse source/sink
-pip install harness-evals[harness]   # + Harness AI Service LLM provider
-pip install harness-evals[decision]  # + TypeSafe decision-primitive metrics (Choice/Score/Noul)
-pip install harness-evals[benchmarks]  # + academic benchmarks (MMLU, GSM8K, etc.)
-pip install harness-evals[all]       # everything
+git clone https://github.com/yazanus94-dot/agent-eval-benchmarking-framework.git
+cd agent-eval-benchmarking-framework
+pip install .               # core only
+pip install ".[llm]"        # + LLM-judged metrics (OpenAI, Anthropic)
+pip install ".[otlp]"       # + OTLP metrics & traces export
+pip install ".[langfuse]"   # + Langfuse source/sink
+pip install ".[harness]"    # + Harness AI Service LLM provider
+pip install ".[decision]"   # + TypeSafe decision-primitive metrics (Choice/Score/Noul)
+pip install ".[benchmarks]" # + academic benchmarks (MMLU, GSM8K, etc.)
+pip install ".[all]"        # everything
 ```
+
+The upstream PyPI distribution is also named `harness-evals`; it is a separate
+release. Where later examples use `pip install harness-evals[extra]`, substitute
+`pip install ".[extra]"` from this checkout. Both `harness-evals` and the
+repository-local alias `agent-eval-benchmarking` invoke the same CLI.
 
 ## Five Dimensions
 
@@ -1207,6 +1225,7 @@ Registered metrics appear in `catalog()` and are referenceable by `kind:` in YAM
 - [Contributing](docs/CONTRIBUTING.md) — development workflow, code style, PR process
 - [Framework Integrations](examples/integrations/) — runnable examples for LangChain, CrewAI, DSPy, LlamaIndex, OpenAI Agents, Pydantic AI, Strands, Bedrock AgentCore, Google ADK, LiteLLM, and more
 - [Architecture Decision Records](docs/adr/) — why we made key design choices
+- [Upstream source and provenance](UPSTREAM.md) — original authors, license, and local additions
 - [Changelog](CHANGELOG.md) — version history
 
 ## Verification
@@ -1258,8 +1277,8 @@ same lint, format, and test commands on Python 3.10, 3.11, and 3.12.
 ## Development
 
 ```bash
-git clone https://github.com/harness/harness-evals.git
-cd harness-evals
+git clone https://github.com/yazanus94-dot/agent-eval-benchmarking-framework.git
+cd agent-eval-benchmarking-framework
 pip install poetry
 poetry install --all-extras --with dev
 poetry run ruff check src/ tests/
