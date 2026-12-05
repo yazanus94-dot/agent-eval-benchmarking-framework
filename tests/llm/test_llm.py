@@ -617,7 +617,7 @@ class TestBedrockAnthropicLLM:
         monkeypatch.setenv("AWS_DEFAULT_REGION", "sa-east-1")
         from harness_evals.llm.bedrock import BedrockAnthropicLLM
 
-        llm = BedrockAnthropicLLM(model="m", api_key=<REDACTED>)
+        llm = BedrockAnthropicLLM(model="m", api_key="explicit-bearer-token")
         assert llm.aws_region == "sa-east-1"
         assert self.client_kwargs.get("aws_region") == "sa-east-1"
 
@@ -626,13 +626,13 @@ class TestBedrockAnthropicLLM:
         monkeypatch.setenv("AWS_DEFAULT_REGION", "sa-east-1")
         from harness_evals.llm.bedrock import BedrockAnthropicLLM
 
-        llm = BedrockAnthropicLLM(model="m", api_key=<REDACTED>)
+        llm = BedrockAnthropicLLM(model="m", api_key="explicit-bearer-token")
         assert llm.aws_region == "eu-west-1"
 
     def test_absent_region_remains_none_when_client_omits_it(self):
         from harness_evals.llm.bedrock import BedrockAnthropicLLM
 
-        llm = BedrockAnthropicLLM(model="m", api_key=<REDACTED>)
+        llm = BedrockAnthropicLLM(model="m", api_key="explicit-bearer-token")
         assert llm.aws_region is None
         assert "aws_region" not in self.client_kwargs
         assert "bedrock-bearer-token" not in repr(llm)
@@ -651,7 +651,7 @@ class TestBedrockAnthropicLLM:
             "side_effect",
             fake_bedrock_ctor,
         )
-        llm = BedrockAnthropicLLM(model="m", api_key=<REDACTED>)
+        llm = BedrockAnthropicLLM(model="m", api_key="explicit-bearer-token")
         assert "aws_region" not in self.client_kwargs
         assert llm.aws_region == "ap-northeast-1"
 
@@ -777,14 +777,14 @@ class TestBedrockOpenAILLM:
         monkeypatch.setenv("AWS_DEFAULT_REGION", "sa-east-1")
         from harness_evals.llm.bedrock import BedrockOpenAILLM
 
-        llm = BedrockOpenAILLM(model="m", api_key=<REDACTED>)
+        llm = BedrockOpenAILLM(model="m", api_key="explicit-bearer-token")
         assert llm.aws_region == "sa-east-1"
         assert self.client_kwargs.get("base_url") == "https://bedrock-runtime.sa-east-1.amazonaws.com/openai/v1"
 
     def test_retains_default_us_east_1_region_for_pricing(self):
         from harness_evals.llm.bedrock import BedrockOpenAILLM
 
-        llm = BedrockOpenAILLM(model="m", api_key=<REDACTED>)
+        llm = BedrockOpenAILLM(model="m", api_key="explicit-bearer-token")
         assert llm.aws_region == "us-east-1"
         assert self.client_kwargs.get("base_url") == "https://bedrock-runtime.us-east-1.amazonaws.com/openai/v1"
         assert "bedrock-bearer-token" not in repr(llm)

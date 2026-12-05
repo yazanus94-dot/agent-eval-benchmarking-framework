@@ -18,7 +18,7 @@ qa:
   project: my_project
   account_id: YOUR_ACCOUNT_ID
   username: YOUR_USERNAME
-  password=<REDACTED>
+  password: YOUR_PASSWORD
   # token: ...  # optional cached bearer token (written by --save)
 
 prod0:
@@ -27,7 +27,7 @@ prod0:
   project: my_project
   account_id: YOUR_ACCOUNT_ID
   username: YOUR_USERNAME
-  password=<REDACTED>
+  password: YOUR_PASSWORD
 
 prod1:
   url: https://app.harness.io
@@ -35,7 +35,7 @@ prod1:
   project: my_project
   account_id: YOUR_ACCOUNT_ID
   username: YOUR_USERNAME
-  password=<REDACTED>
+  password: YOUR_PASSWORD
 
 prod2:
   url: https://app.harness.io
@@ -43,7 +43,7 @@ prod2:
   project: my_project
   account_id: YOUR_ACCOUNT_ID
   username: YOUR_USERNAME
-  password=<REDACTED>
+  password: YOUR_PASSWORD
 
 prod4:
   url: https://app.harness.io
@@ -51,4 +51,4 @@ prod4:
   project: my_project
   account_id: YOUR_ACCOUNT_ID
   username: YOUR_USERNAME
-  password=<REDACTED>
+  password: YOUR_PASSWORD

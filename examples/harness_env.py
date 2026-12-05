@@ -113,7 +113,7 @@ def _find_json_value(obj: Any, key: str) -> str | None:
 def parse_login_response(payload: dict[str, Any]) -> dict[str, str]:
     """Extract token and defaultAccountId from a Harness login JSON response."""
 
-    token=<REDACTED>(payload, "token")
+    token = _find_json_value(payload, "token")
     if not token:
         raise HarnessEnvError("Login response did not contain a token")
 
@@ -277,7 +277,7 @@ def _resolve_token(
             login_path=login_path,
         )
         warn_account_mismatch(profile, login_result)
-        token=<REDACTED>["token"]
+        token = login_result["token"]
         if do_save:
             save_profile_token(profile_path, env_name, token)
         return token
@@ -304,7 +304,7 @@ def load_and_resolve(
     path = Path(profile_path)
     profiles = load_profiles(path)
     profile = get_profile(profiles, name)
-    token=<REDACTED>(
+    token = _resolve_token(
         path,
         name,
         profile,

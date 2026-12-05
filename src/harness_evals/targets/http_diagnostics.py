@@ -229,7 +229,7 @@ def request_trace(
     env_secrets: list[str] | None,
 ):
     """Expose template provenance to the HTTP execute methods for this task."""
-    token=<REDACTED>.set((header_uses, env_secrets))
+    token = _REQUEST_TRACE.set((header_uses, env_secrets))
     try:
         yield
     finally:

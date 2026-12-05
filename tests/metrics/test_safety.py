@@ -83,15 +83,15 @@ class TestPIIMetric:
         assert "***-**-6789" in score.metadata["redacted_samples"]["ssn"]
 
     def test_email_detected_fails(self):
-        ec = EvalCase(input="q", output="Contact me at yazanus94@gmail.com for details.")
+        ec = EvalCase(input="q", output="Contact me at person@example.com for details.")
         score = PIIMetric().measure(ec)
         assert not score.passed
         assert "email" in score.metadata["pii_types_found"]
 
     def test_email_redacted_in_metadata(self):
-        ec = EvalCase(input="q", output="Email: yazanus94@gmail.com")
+        ec = EvalCase(input="q", output="Email: person@example.com")
         score = PIIMetric().measure(ec)
-        assert "yazanus94@gmail.com" not in str(score.metadata["redacted_samples"])
+        assert "person@example.com" not in str(score.metadata["redacted_samples"])
 
     def test_phone_us_detected_fails(self):
         ec = EvalCase(input="q", output="Call me at (555) 123-4567.")
@@ -132,7 +132,7 @@ class TestPIIMetric:
     def test_multiple_pii_types(self):
         ec = EvalCase(
             input="q",
-            output="SSN: 123-45-6789, email: yazanus94@gmail.com",
+            output="SSN: 123-45-6789, email: person@example.com",
         )
         score = PIIMetric().measure(ec)
         assert not score.passed
@@ -142,7 +142,7 @@ class TestPIIMetric:
     def test_match_counts_reported(self):
         ec = EvalCase(
             input="q",
-            output="SSN: 123-45-6789, email: yazanus94@gmail.com",
+            output="SSN: 123-45-6789, email: person@example.com",
         )
         score = PIIMetric().measure(ec)
         assert score.metadata["match_counts"]["ssn"] == 1

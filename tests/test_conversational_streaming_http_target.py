@@ -350,7 +350,7 @@ async def test_conversational_streaming_target_merges_request_context_on_human_i
 
     target.conversation_id = "conv-1"
     target.session_id = "sess-1"
-    token=<REDACTED>({"resource_id": "users-table"})
+    token = set_request_context({"resource_id": "users-table"})
     try:
         await target.agenerate(
             [Message(role="user", content="continue")],
@@ -429,7 +429,7 @@ async def test_conversational_streaming_target_request_context_overrides_templat
         set_request_context,
     )
 
-    token=<REDACTED>({"mode": "custom", "resource_id": "r1"})
+    token = set_request_context({"mode": "custom", "resource_id": "r1"})
     try:
         await target.agenerate([Message(role="user", content="hello")])
     finally:

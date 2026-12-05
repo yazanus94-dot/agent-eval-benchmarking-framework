@@ -74,7 +74,7 @@ class TypeSafeDecisionProvider(BaseDecisionProvider):
             raise ValueError("No API key: pass api_key= or set TYPESAFE_API_KEY")
 
         self.model = model
-        self._client = typesafe_sdk.AsyncTypeSafeClient(api_key=<REDACTED>, model=model, timeout=timeout)
+        self._client = typesafe_sdk.AsyncTypeSafeClient(api_key=resolved_key, model=model, timeout=timeout)
 
     async def a_ask(self, state: str | dict | list, questions: dict[str, Question]) -> DecisionResponse:
         sdk_questions = {name: _to_sdk_question(q) for name, q in questions.items()}

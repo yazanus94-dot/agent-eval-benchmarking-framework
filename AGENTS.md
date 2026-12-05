@@ -37,6 +37,7 @@ pytest tests/ -v -m unit                      # Unit tests only
 pytest tests/metrics/ -v                      # Specific directory
 pytest tests/test_core.py -v                  # Specific file
 pytest tests/test_core.py::test_evaluate -v   # Specific function
+pytest tests/metrics/test_custom_benchmarks.py -v  # Deterministic QA fixtures
 pytest tests/ --cov=harness_evals --cov-report=html  # With coverage
 ```
 

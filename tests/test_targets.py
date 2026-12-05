@@ -747,7 +747,7 @@ def test_bearer_auth_adds_header(monkeypatch: pytest.MonkeyPatch) -> None:
 @pytest.mark.unit
 def test_bearer_auth_literal_token() -> None:
     headers: dict[str, str] = {}
-    BearerAuth(token=<REDACTED>).apply(headers, {})
+    BearerAuth(token="literal-token").apply(headers, {})
     assert headers["Authorization"] == "Bearer literal-token"
 
 
@@ -1005,7 +1005,7 @@ async def test_http_diagnostic_redacts_env_secret_everywhere(
 ) -> None:
     from harness_evals.targets import http as target_http
 
-    secret=<REDACTED>
+    secret = "super-secret-token"
     monkeypatch.setenv("API_TOKEN", secret)
     captured: list[Request] = []
 
@@ -1110,7 +1110,7 @@ async def test_http_diagnostic_redacts_auth_material_copied_into_body_and_url(
 ) -> None:
     from harness_evals.targets import http as target_http
 
-    secret=<REDACTED>
+    secret = "super-secret-token"
     captured: list[Request] = []
 
     def fake_urlopen(request: Request, timeout: float, context=None) -> FakeHTTPResponse:
